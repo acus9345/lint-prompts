@@ -30,6 +30,10 @@ test('clean file exits 0', () => {
 test('usage errors exit 2', () => {
   assert.equal(run('--nope').status, 2);
   assert.equal(run('missing-folder').status, 2);
+  assert.equal(run('--syntax', 'bogus').status, 2);
+  assert.equal(run('--budget', '-5').status, 2);
+  assert.equal(run('--budget', '').status, 2);
+  assert.equal(run('--max-warnings', '-1').status, 2);
   assert.match(run('--version').stdout, /^\d+\.\d+\.\d+/);
   assert.match(run('--help').stdout, /Usage: lint-prompts/);
 });

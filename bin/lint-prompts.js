@@ -51,9 +51,12 @@ function parseArgs(argv) {
   return args;
 }
 
-function toNumber(value, flag) {
+function toNumber(value, flag, { min = 0, integer = false } = {}) {
+  if (value.trim() === '') throw new Error(`${flag} must be a number`);
   const n = Number(value);
-  if (!Number.isFinite(n)) throw new Error(`${flag} must be a number`);
+  if (!Number.isFinite(n) || (integer && !Number.isInteger(n)) || n < min) {
+    throw new Error(`${flag} must be ${integer ? 'an integer' : 'a number'} >= ${min}`);
+  }
   return n;
 }
 
@@ -75,8 +78,11 @@ function main() {
   const config = configFile ? loadConfig(configFile) : {};
   const overrides = {};
   if (args.vars !== undefined) overrides.vars = args.vars.split(',').map((v) => v.trim()).filter(Boolean);
-  if (args.budget !== undefined) overrides.budget = toNumber(args.budget, '--budget');
-  if (args.syntax !== undefined) overrides.syntax = args.syntax;
+  if (args.budget !== undefined) overrides.budget = toNumber(args.budget, '--budget', { min: 1 });
+  if (args.syntax !== undefined) {
+    if (!['auto', 'double', 'single', 'dollar'].includes(args.syntax)) throw new Error(`unknown syntax ${args.syntax}`);
+    overrides.syntax = args.syntax;
+  }
   const style = args.format ?? 'pretty';
   if (!['pretty', 'json', 'github'].includes(style)) throw new Error(`unknown format ${style}`);
 
@@ -88,7 +94,7 @@ function main() {
 
   const all = results.flatMap((r) => r.messages);
   const errors = all.filter((m) => m.severity === 'error').length;
-  const maxWarnings = args.maxWarnings === undefined ? Infinity : toNumber(args.maxWarnings, '--max-warnings');
+  const maxWarnings = args.maxWarnings === undefined ? Infinity : toNumber(args.maxWarnings, '--max-warnings', { min: 0, integer: true });
   return errors > 0 || all.length - errors > (maxWarnings < 0 ? Infinity : maxWarnings) ? 1 : 0;
 }
 

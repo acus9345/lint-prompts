@@ -126,3 +126,8 @@ test('optionsFor merges matching globs in order', () => {
   assert.equal(optionsFor(config, 'prompts/deep/x.md').budget, 4000);
   assert.equal(optionsFor(config, 'other.md').budget, 8000);
 });
+
+test('optionsFor rejects malformed varsFrom', () => {
+  assert.throws(() => optionsFor({ varsFrom: 'src/types.ts' }, 'a.md'), /varsFrom/);
+  assert.throws(() => optionsFor({ varsFrom: '#MyType' }, 'a.md'), /varsFrom/);
+});

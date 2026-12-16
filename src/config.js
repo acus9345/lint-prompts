@@ -42,7 +42,12 @@ export function optionsFor(config, relPath) {
     };
   }
   if (options.varsFrom) {
-    const [file, type] = options.varsFrom.split('#');
+    const hash = options.varsFrom.indexOf('#');
+    if (hash <= 0 || hash === options.varsFrom.length - 1) {
+      throw new Error(`varsFrom "${options.varsFrom}" must be "path/to/file.ts#TypeName"`);
+    }
+    const file = options.varsFrom.slice(0, hash);
+    const type = options.varsFrom.slice(hash + 1);
     const fromType = typeKeys(readFileSync(resolve(config.dir ?? '.', file), 'utf8'), type, options.varsFrom);
     options.vars = [...new Set([...(options.vars ?? []), ...fromType])];
   }
