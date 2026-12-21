@@ -1,6 +1,6 @@
 {
   "name": "lint-prompts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lint prompt template files before they ship: unfilled {{variables}}, duplicate or contradicting instructions, token budgets, broken JSON examples and unclosed XML tags. Zero dependencies.",
   "type": "module",
   "main": "./src/index.js",
